@@ -67,6 +67,39 @@ endif()
 
 target_link_libraries(gauge_ecmc_norev PRIVATE Eigen3::Eigen lime)
 
+#=====================================ECMC directed========================================
+add_executable(gauge_ecmc_directed src/bin/gauge_ecmc_directed.cpp
+        src/gauge/GaugeField.cpp
+        src/su3/utils.cpp
+        src/geometry/GeometryCB.cpp
+        src/geometry/types.h
+        src/observables/observables.cpp
+        src/ecmc/ecmc.cpp
+        src/io/params.h
+        src/io/io.cpp
+        src/io/ildg.cpp
+)
+
+
+# Configuration des options selon le compilateur détecté
+if(CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
+  # Options spécifiques à icpx (OneAPI)
+  target_compile_options(gauge_ecmc_directed PRIVATE
+            -O3
+            -xHost            # Remplace -march=native pour Intel
+            -fp-model precise
+            -Wall -Wextra
+    )
+else()
+  target_compile_options(gauge_ecmc_directed PRIVATE
+            -O3
+            -ffast-math
+            -march=native
+            -Wall -Wextra -Wpedantic
+    )
+endif()
+
+target_link_libraries(gauge_ecmc_directed PRIVATE Eigen3::Eigen lime)
 #=====================================ECMC SC rev========================================
 add_executable(gauge_ecmc src/bin/gauge_ecmc.cpp
         src/gauge/GaugeField.cpp
