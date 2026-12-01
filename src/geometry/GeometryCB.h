@@ -17,7 +17,7 @@ private:
 public:
     explicit GeometryCB(int L_);
 
-    // Index function for links
+    // Index function for sites
     [[nodiscard]] size_t index(int x, int y, int z, int t) const {
         return ((static_cast<size_t>(t) * L + z) * L + y) * L + x;
     }
