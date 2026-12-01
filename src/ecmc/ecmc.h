@@ -19,10 +19,10 @@ struct LocalChainState {
     bool initialized = false;
 
     // Budgets de Poisson persistants
-    double theta_parcouru_refresh= 0.0;
+    double theta_parcouru_refresh = 0.0;
     // Budgets de Poisson persistants
     double theta_sample = 0.0;
-    double theta_refresh= 0.0;
+    double theta_refresh = 0.0;
     // Compteur pour le set de matrices
     size_t set_counter;
     // Compteur de lifts
@@ -42,7 +42,7 @@ struct Distributions {
         : random_dir(0, 3),
           random_eps(0, 1),
           dist_sample(1.0 / p.param_theta_sample),
-          dist_refresh(1.0 / p.param_theta_refresh) // On normalise le taux à 1.0 et on
+          dist_refresh(1.0 / p.param_theta_refresh)  // On normalise le taux à 1.0 et on
     {};
 };
 
@@ -104,12 +104,17 @@ std::pair<std::pair<size_t, int>, int> lift_improved_fast_norev(const GaugeField
                                                                 const GeometryCB& geo, size_t site,
                                                                 int mu, int j, SU3& R,
                                                                 std::mt19937_64& rng);
+std::pair<std::pair<size_t, int>, int> lift_directed(const GaugeField& field, const GeometryCB& geo,
+                                                     size_t site, int mu, int j, SU3& R);
 void update(GaugeField& field, size_t site, int mu, double theta, int epsilon, const SU3& R);
 size_t random_site(const GeometryCB& geo, std::mt19937_64& rng);
 void sample_persistant(LocalChainState& state, Distributions& d, GaugeField& field,
                        const GeometryCB& geo, const ECMCParams& params, std::mt19937_64& rng);
 void sample_persistant_norev(LocalChainState& state, Distributions& d, GaugeField& field,
                              const GeometryCB& geo, const ECMCParams& params, std::mt19937_64& rng);
-}  // namespace mpi::ecmccb
+void sample_persistant_directed(LocalChainState& state, Distributions& d, GaugeField& field,
+                                const GeometryCB& geo, const ECMCParams& params,
+                                std::mt19937_64& rng);
+}  // namespace ecmc
 
 #endif  // INC_4D_MPI_ECMC_MPI_H

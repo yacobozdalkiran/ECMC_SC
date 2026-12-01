@@ -188,6 +188,26 @@ std::pair<std::pair<size_t, int>, int> ecmc::lift_improved_fast_norev(const Gaug
     }
     return std::make_pair(geo.get_link_staple(site, mu, j, index_lift), epsilon);
 }
+std::pair<std::pair<size_t, int>, int> ecmc::lift_directed(const GaugeField& field,
+                                                           const GeometryCB& geo, size_t site,
+                                                           int mu, int j, SU3& R) {
+    size_t index_lift = 1;
+    int epsilon = 1;
+    if (j % 2 == 0) {
+        // Forward plaquette
+        auto coord_u4 = geo.get_link_staple(site, mu, j, 2);
+        SU3 R3 = field.view_link_const(coord_u4.first, coord_u4.second).adjoint() * R;
+        R = R3;
+        // No change for epsilon
+    } else {
+        // Backward plaquette
+        auto coord_u7 = geo.get_link_staple(site, mu, j, 2);
+        SU3 R6 = field.view_link_const(coord_u7.first, coord_u7.second) * R;
+        R = R6;
+        // No change for epsilon
+    }
+    return std::make_pair(geo.get_link_staple(site, mu, j, index_lift), epsilon);
+}
 // Optimized version of lift_improved
 std::pair<std::pair<size_t, int>, int> ecmc::lift_improved_fast(const GaugeField& field,
                                                                 const GeometryCB& geo, size_t site,
@@ -278,9 +298,8 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
         state.mu = d.random_dir(rng);
         state.epsilon = 2 * d.random_eps(rng) - 1;
         state.R = random_su3(rng);
-        state.theta_refresh=
-            poisson ? d.dist_refresh(rng) : params.param_theta_refresh;
-        state.theta_parcouru_refresh= 0.0;
+        state.theta_refresh = poisson ? d.dist_refresh(rng) : params.param_theta_refresh;
+        state.theta_parcouru_refresh = 0.0;
         state.set_counter = 0;
         state.event_counter = 0;
         state.initialized = true;
@@ -298,9 +317,9 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
 
     // Budget d'angle
     double theta_sample = poisson ? d.dist_sample(rng) : params.param_theta_sample;
-    double theta_refresh= state.theta_refresh;
+    double theta_refresh = state.theta_refresh;
     double theta_parcouru_sample = 0.0;
-    double theta_parcouru_refresh= state.theta_parcouru_refresh;
+    double theta_parcouru_refresh = state.theta_parcouru_refresh;
 
     // Buffer de matrices (Optimisation : Statique pour éviter l'allocation)
     // static std::vector<SU3> set_matrices(101);
@@ -326,11 +345,10 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
 
         // Distances aux frontières
         double dist_to_sample = theta_sample - theta_parcouru_sample;
-        double dist_to_refresh= theta_refresh- theta_parcouru_refresh;
+        double dist_to_refresh = theta_refresh - theta_parcouru_refresh;
 
         // Premier événement
-        double theta_step =
-            std::min({theta_reject, dist_to_sample, dist_to_refresh});
+        double theta_step = std::min({theta_reject, dist_to_sample, dist_to_refresh});
 
         if (theta_step == dist_to_sample) {
             // --- EVENT: SAMPLE ---
@@ -341,9 +359,9 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
             state.mu = mu_current;
             state.epsilon = epsilon_current;
             state.R = R;
-            state.theta_parcouru_refresh= theta_parcouru_refresh+ dist_to_sample;
+            state.theta_parcouru_refresh = theta_parcouru_refresh + dist_to_sample;
             state.theta_sample = theta_sample;
-            state.theta_refresh= theta_refresh;
+            state.theta_refresh = theta_refresh;
             state.set_counter = set_counter;
             state.event_counter = event_counter;
             state.lift_counter = lift_counter;
@@ -354,8 +372,8 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
             update(field, site_current, mu_current, dist_to_refresh, epsilon_current, R);
             event_counter++;
             theta_parcouru_sample += dist_to_refresh;
-            theta_parcouru_refresh= 0.0;
-            if (poisson) theta_refresh= d.dist_refresh(rng);
+            theta_parcouru_refresh = 0.0;
+            if (poisson) theta_refresh = d.dist_refresh(rng);
             site_current = random_site(geo, rng);
             mu_current = d.random_dir(rng);
             epsilon_current = 2 * d.random_eps(rng) - 1;
@@ -366,7 +384,7 @@ void ecmc::sample_persistant(LocalChainState& state, Distributions& d, GaugeFiel
             event_counter++;
 
             theta_parcouru_sample += theta_reject;
-            theta_parcouru_refresh+= theta_reject;
+            theta_parcouru_refresh += theta_reject;
 
             auto l = lift_improved_fast(field, geo, site_current, mu_current, j, R, rng);
             set_counter++;
@@ -392,9 +410,8 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
         state.mu = d.random_dir(rng);
         state.epsilon = 2 * d.random_eps(rng) - 1;
         state.R = random_su3(rng);
-        state.theta_refresh=
-            poisson ? d.dist_refresh(rng) : params.param_theta_refresh;
-        state.theta_parcouru_refresh= 0.0;
+        state.theta_refresh = poisson ? d.dist_refresh(rng) : params.param_theta_refresh;
+        state.theta_parcouru_refresh = 0.0;
         state.set_counter = 0;
         state.event_counter = 0;
         state.initialized = true;
@@ -412,9 +429,9 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
 
     // Budget d'angle
     double theta_sample = poisson ? d.dist_sample(rng) : params.param_theta_sample;
-    double theta_refresh= state.theta_refresh;
+    double theta_refresh = state.theta_refresh;
     double theta_parcouru_sample = 0.0;
-    double theta_parcouru_refresh= state.theta_parcouru_refresh;
+    double theta_parcouru_refresh = state.theta_parcouru_refresh;
 
     // Buffers de travail
     std::array<double, 6> reject_angles;
@@ -436,11 +453,10 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
 
         // Distances aux frontières
         double dist_to_sample = theta_sample - theta_parcouru_sample;
-        double dist_to_refresh= theta_refresh- theta_parcouru_refresh;
+        double dist_to_refresh = theta_refresh - theta_parcouru_refresh;
 
         // Premier événement
-        double theta_step =
-            std::min({theta_reject, dist_to_sample, dist_to_refresh});
+        double theta_step = std::min({theta_reject, dist_to_sample, dist_to_refresh});
 
         if (theta_step == dist_to_sample) {
             // --- EVENT: SAMPLE ---
@@ -451,9 +467,9 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
             state.mu = mu_current;
             state.epsilon = epsilon_current;
             state.R = R;
-            state.theta_parcouru_refresh= theta_parcouru_refresh+ dist_to_sample;
+            state.theta_parcouru_refresh = theta_parcouru_refresh + dist_to_sample;
             state.theta_sample = theta_sample;
-            state.theta_refresh= theta_refresh;
+            state.theta_refresh = theta_refresh;
             state.set_counter = set_counter;
             state.event_counter = event_counter;
             state.lift_counter = lift_counter;
@@ -465,8 +481,8 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
             event_counter++;
 
             theta_parcouru_sample += dist_to_refresh;
-            theta_parcouru_refresh= 0.0;
-            if (poisson) theta_refresh= d.dist_refresh(rng);
+            theta_parcouru_refresh = 0.0;
+            if (poisson) theta_refresh = d.dist_refresh(rng);
 
             site_current = random_site(geo, rng);
             mu_current = d.random_dir(rng);
@@ -478,9 +494,123 @@ void ecmc::sample_persistant_norev(LocalChainState& state, Distributions& d, Gau
             event_counter++;
 
             theta_parcouru_sample += theta_reject;
-            theta_parcouru_refresh+= theta_reject;
+            theta_parcouru_refresh += theta_reject;
 
             auto l = lift_improved_fast_norev(field, geo, site_current, mu_current, j, R, rng);
+            // On lifte
+            set_counter++;
+            lift_counter++;
+            rev_counter +=
+                (l.first.first == site_current and l.first.second == mu_current and l.second == -1)
+                    ? 1
+                    : 0;
+            site_current = l.first.first;
+            mu_current = l.first.second;
+            epsilon_current = epsilon_current * l.second;
+            proj_su3(R);
+        }
+    }
+}
+void ecmc::sample_persistant_directed(LocalChainState& state, Distributions& d, GaugeField& field,
+                                      const GeometryCB& geo, const ECMCParams& params,
+                                      std::mt19937_64& rng) {
+    // Constantes et Distributions
+    const double beta = params.beta;
+    const bool poisson = params.poisson;
+
+    // Initialisation de l'état de la chaîne si nécessaire
+    if (!state.initialized) {
+        state.site = random_site(geo, rng);
+        state.mu = d.random_dir(rng);
+        state.epsilon = 2 * d.random_eps(rng) - 1;
+        state.R = random_su3(rng);
+        state.theta_refresh = poisson ? d.dist_refresh(rng) : params.param_theta_refresh;
+        state.theta_parcouru_refresh = 0.0;
+        state.set_counter = 0;
+        state.event_counter = 0;
+        state.initialized = true;
+    }
+
+    // Initalisation de l'état de la chaîne (persistant)
+    size_t site_current = state.site;
+    int mu_current = state.mu;
+    int epsilon_current = state.epsilon;
+    SU3 R = state.R;
+    size_t set_counter = state.set_counter;
+    size_t event_counter = state.event_counter;
+    size_t lift_counter = state.lift_counter;
+    size_t rev_counter = state.rev_counter;
+
+    // Budget d'angle
+    double theta_sample = poisson ? d.dist_sample(rng) : params.param_theta_sample;
+    double theta_refresh = state.theta_refresh;
+    double theta_parcouru_sample = 0.0;
+    double theta_parcouru_refresh = state.theta_parcouru_refresh;
+
+    // Buffers de travail
+    std::array<double, 6> reject_angles;
+    std::array<SU3, 6> list_staple;
+
+    while (true) {
+        compute_list_staples(field, geo, site_current, mu_current, list_staple);
+        compute_reject_angles_fast(field, site_current, mu_current, list_staple, R, epsilon_current,
+                                   beta, reject_angles, rng);
+
+        int j = 0;
+        double theta_reject = reject_angles[0];
+        for (int k = 1; k < 6; ++k) {
+            if (reject_angles[k] < theta_reject) {
+                theta_reject = reject_angles[k];
+                j = k;
+            }
+        }
+
+        // Distances aux frontières
+        double dist_to_sample = theta_sample - theta_parcouru_sample;
+        double dist_to_refresh = theta_refresh - theta_parcouru_refresh;
+
+        // Premier événement
+        double theta_step = std::min({theta_reject, dist_to_sample, dist_to_refresh});
+
+        if (theta_step == dist_to_sample) {
+            // --- EVENT: SAMPLE ---
+            update(field, site_current, mu_current, dist_to_sample, epsilon_current, R);
+            event_counter++;
+            // --- SAUVEGARDE DE L'ÉTAT AVANT LE RETOUR ---
+            state.site = site_current;
+            state.mu = mu_current;
+            state.epsilon = epsilon_current;
+            state.R = R;
+            state.theta_parcouru_refresh = theta_parcouru_refresh + dist_to_sample;
+            state.theta_sample = theta_sample;
+            state.theta_refresh = theta_refresh;
+            state.set_counter = set_counter;
+            state.event_counter = event_counter;
+            state.lift_counter = lift_counter;
+            state.rev_counter = rev_counter;
+            return;
+        } else if (theta_step == dist_to_refresh) {
+            // --- EVENT: REFRESH SITE ---
+            update(field, site_current, mu_current, dist_to_refresh, epsilon_current, R);
+            event_counter++;
+
+            theta_parcouru_sample += dist_to_refresh;
+            theta_parcouru_refresh = 0.0;
+            if (poisson) theta_refresh = d.dist_refresh(rng);
+
+            site_current = random_site(geo, rng);
+            mu_current = d.random_dir(rng);
+            epsilon_current = 2 * d.random_eps(rng) - 1;
+            R = random_su3(rng);
+        } else {
+            // --- EVENT: LIFT ---
+            update(field, site_current, mu_current, theta_reject, epsilon_current, R);
+            event_counter++;
+
+            theta_parcouru_sample += theta_reject;
+            theta_parcouru_refresh += theta_reject;
+
+            auto l = lift_directed(field, geo, site_current, mu_current, j, R);
             // On lifte
             set_counter++;
             lift_counter++;
