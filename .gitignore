@@ -1,7 +1,5 @@
 build/
 build_local/
 out/
-data/
-unitarity/
 compile_commands.json
 
