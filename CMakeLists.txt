@@ -3,7 +3,7 @@ project(ECMC_SC)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -21,16 +21,16 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(lime)
 
 if(NOT Eigen3_FOUND)
-    message(STATUS "Eigen3 not found. Download via FetchContent...")
+  message(STATUS "Eigen3 not found. Download via FetchContent...")
 
-    FetchContent_Declare(
+  FetchContent_Declare(
             eigen
             GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
             GIT_TAG 3.4.0
     )
-    FetchContent_MakeAvailable(eigen)
+  FetchContent_MakeAvailable(eigen)
 else()
-    message(STATUS "Eigen3 found on the system.")
+  message(STATUS "Eigen3 found on the system.")
 endif()
 
 #=====================================ECMC SC========================================
@@ -49,15 +49,15 @@ add_executable(gauge_ecmc_norev src/bin/gauge_ecmc_norev.cpp
 
 # Configuration des options selon le compilateur détecté
 if(CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
-    # Options spécifiques à icpx (OneAPI)
-    target_compile_options(gauge_ecmc_norev PRIVATE
+  # Options spécifiques à icpx (OneAPI)
+  target_compile_options(gauge_ecmc_norev PRIVATE
             -O3
             -xHost            # Remplace -march=native pour Intel
             -fp-model precise
             -Wall -Wextra
     )
 else()
-    target_compile_options(gauge_ecmc_norev PRIVATE
+  target_compile_options(gauge_ecmc_norev PRIVATE
             -O3
             -ffast-math
             -march=native
@@ -83,15 +83,15 @@ add_executable(gauge_ecmc src/bin/gauge_ecmc.cpp
 
 # Configuration des options selon le compilateur détecté
 if(CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
-    # Options spécifiques à icpx (OneAPI)
-    target_compile_options(gauge_ecmc PRIVATE
+  # Options spécifiques à icpx (OneAPI)
+  target_compile_options(gauge_ecmc PRIVATE
             -O3
             -xHost            # Remplace -march=native pour Intel
             -fp-model precise
             -Wall -Wextra
     )
 else()
-    target_compile_options(gauge_ecmc PRIVATE
+  target_compile_options(gauge_ecmc PRIVATE
             -O3
             -ffast-math
             -march=native
@@ -117,15 +117,15 @@ add_executable(gauge_hb src/bin/gauge_hb.cpp
 
 # Configuration des options selon le compilateur détecté
 if(CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
-    # Options spécifiques à icpx (OneAPI)
-    target_compile_options(gauge_hb PRIVATE
+  # Options spécifiques à icpx (OneAPI)
+  target_compile_options(gauge_hb PRIVATE
             -O3
             -xHost            # Remplace -march=native pour Intel
             -fp-model precise
             -Wall -Wextra
     )
 else()
-    target_compile_options(gauge_hb PRIVATE
+  target_compile_options(gauge_hb PRIVATE
             -O3
             -ffast-math
             -march=native
@@ -151,15 +151,15 @@ add_executable(gauge_metro src/bin/gauge_metropolis.cpp
 
 # Configuration des options selon le compilateur détecté
 if(CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
-    # Options spécifiques à icpx (OneAPI)
-    target_compile_options(gauge_metro PRIVATE
+  # Options spécifiques à icpx (OneAPI)
+  target_compile_options(gauge_metro PRIVATE
             -O3
             -xHost            # Remplace -march=native pour Intel
             -fp-model precise
             -Wall -Wextra
     )
 else()
-    target_compile_options(gauge_metro PRIVATE
+  target_compile_options(gauge_metro PRIVATE
             -O3
             -ffast-math
             -march=native
